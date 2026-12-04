@@ -1,13 +1,15 @@
 const http = require("http");
 
 const server = http.createServer(async (req, res) => {
-  // Проверка жизни сервера при открытии ссылки в браузере
-  if (req.url === "/" && req.method === "GET") {
+  // Мгновенный ответ для cron-job.org (поддерживает и GET, и HEAD запросы)
+  if (req.url === "/" && (req.method === "GET" || req.method === "HEAD")) {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    return res.end("Mini Proxy on Render is working!");
+    return res.end("OK");
   }
 
-  const targetUrl = `https://mistral.ai${req.url}`;
+  const cleanUrl = req.url.startsWith("/") ? req.url : `/${req.url}`;
+  const targetUrl = `https://mistral.ai${cleanUrl}`;
+
   let body = [];
   for await (const chunk of req) body.push(chunk);
   body = Buffer.concat(body);
@@ -19,8 +21,10 @@ const server = http.createServer(async (req, res) => {
         "Authorization": req.headers["authorization"] || "",
         "Content-Type": "application/json",
       },
-      body: req.method !== "GET" ? body : undefined,
+      body: req.method !== "GET" && req.method !== "HEAD" ? body : undefined,
+      redirect: "follow"
     });
+
     const text = await response.text();
     res.writeHead(response.status, { "Content-Type": "application/json" });
     res.end(text);
