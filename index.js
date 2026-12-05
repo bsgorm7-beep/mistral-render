@@ -6,8 +6,8 @@ const server = http.createServer(async (req, res) => {
     return res.end("OK");
   }
 
-  const cleanUrl = req.url.startsWith("/") ? req.url : `/${req.url}`;
-  const targetUrl = "https://groq.com" + cleanUrl;
+  // Жёстко направляем любой чат-запрос на точный адрес Groq API
+  const targetUrl = "https://groq.com";
 
   let body = [];
   for await (const chunk of req) body.push(chunk);
@@ -15,14 +15,14 @@ const server = http.createServer(async (req, res) => {
 
   try {
     const response = await fetch(targetUrl, {
-      method: req.method,
+      method: "POST",
       headers: {
         "Authorization": req.headers["authorization"] || "",
         "Content-Type": "application/json",
         "Accept": "application/json",
         "User-Agent": "OpenAI/Python 1.50.0"
       },
-      body: req.method !== "GET" && req.method !== "HEAD" ? body : undefined,
+      body: body,
       redirect: "follow"
     });
 
