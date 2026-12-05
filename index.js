@@ -7,7 +7,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   const cleanUrl = req.url.startsWith("/") ? req.url : `/${req.url}`;
-  const targetUrl = "https://api." + "mistral.ai" + cleanUrl;
+  const targetUrl = "https://groq.com" + cleanUrl;
 
   let body = [];
   for await (const chunk of req) body.push(chunk);
