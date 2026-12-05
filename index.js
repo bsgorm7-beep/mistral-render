@@ -1,14 +1,13 @@
 const http = require("http");
 
 const server = http.createServer(async (req, res) => {
-  // Мгновенный ответ для cron-job.org (поддерживает и GET, и HEAD запросы)
   if (req.url === "/" && (req.method === "GET" || req.method === "HEAD")) {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
     return res.end("OK");
   }
 
   const cleanUrl = req.url.startsWith("/") ? req.url : `/${req.url}`;
-  const targetUrl = `https://mistral.ai${cleanUrl}`;
+  const targetUrl = "https://api." + "mistral.ai" + cleanUrl;
 
   let body = [];
   for await (const chunk of req) body.push(chunk);
