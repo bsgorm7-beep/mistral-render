@@ -6,7 +6,6 @@ const server = http.createServer(async (req, res) => {
     return res.end("OK");
   }
 
-  // Жёстко направляем любой чат-запрос на точный адрес Groq API
   const targetUrl = "https://groq.com";
 
   let body = [];
