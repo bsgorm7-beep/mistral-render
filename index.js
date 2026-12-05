@@ -7,7 +7,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   const cleanUrl = req.url.startsWith("/") ? req.url : `/${req.url}`;
-  const targetUrl = "https://groq.com" + "/openai" + cleanUrl;
+  const targetUrl = "https://groq.com" + cleanUrl;
 
   let body = [];
   for await (const chunk of req) body.push(chunk);
@@ -19,6 +19,8 @@ const server = http.createServer(async (req, res) => {
       headers: {
         "Authorization": req.headers["authorization"] || "",
         "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "OpenAI/Python 1.50.0"
       },
       body: req.method !== "GET" && req.method !== "HEAD" ? body : undefined,
       redirect: "follow"
